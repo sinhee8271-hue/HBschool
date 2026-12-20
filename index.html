@@ -3304,8 +3304,25 @@ rt('rt-hintbtn').onclick = () => { rt('rt-hint').hidden = false; };
 document.querySelectorAll('img[data-rt]').forEach(i => { const ok = () => { i.hidden = false; i.parentNode.classList.add('ok'); }, no = () => { i.hidden = true; const s = i.getAttribute('src'); if (s.endsWith('.png')) i.src = s.replace('.png', '.jpg'); else if (s.endsWith('.jpg')) i.src = s.replace('.jpg', '.webp'); }; i.onload = ok; i.onerror = no; if (i.complete) i.naturalWidth ? ok() : no(); });
 rtDraw();
 
-// 첫 화면: 신입생 학부모 안내장
-openLetter(0);
+// ===== 첫 화면 팝업: 신입생 학부모 안내장 =====
+(() => {
+  const st = document.createElement('style');
+  st.textContent = '#welcome{position:fixed;inset:0;margin:auto;width:min(760px,calc(100vw - 32px));height:fit-content;max-height:86vh;padding:0;border:0;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.35);word-break:keep-all}#welcome::backdrop{background:rgba(0,0,0,.55)}#welcome[open]{display:flex;flex-direction:column}.wc-bar{display:flex;justify-content:space-between;align-items:center;flex:none;padding:8px 8px 8px 24px;background:var(--green);color:#fff;font-weight:700}.wc-x{width:44px;height:44px;border:0;border-radius:8px;background:none;color:#fff;font-size:28px;line-height:1;cursor:pointer}.wc-x:hover{background:rgba(255,255,255,.2)}.wc-body{overflow-y:auto;overscroll-behavior:contain}.wc-body .ft-letter{box-shadow:none;border-radius:0;max-width:none;margin:0}.wc-body p:not(.ft-sign){font-size:17px;line-height:1.9;margin:0 0 18px;color:#2c3948}.wc-body h4{font-size:20px;font-weight:900;color:#1f6b44;margin:30px 0 10px}.wc-body .ft-try p{margin-bottom:14px}@media(max-width:800px){.wc-body .ft-letter h3{font-size:23px}}html:has(#welcome[open]){overflow:hidden}';
+  document.head.append(st);
+  openLetter(0);
+  const letter = rt('ft-letter').cloneNode(true);
+  showSection('home');
+  rt('popup-banner').style.display = '';
+  letter.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); letter.removeAttribute('id');
+  const d = document.createElement('dialog'); d.id = 'welcome'; d.setAttribute('aria-label', '신입생 학부모 안내장');
+  d.innerHTML = '<div class="wc-bar"><span>신입생 학부모 안내장</span><button class="wc-x" aria-label="닫기">×</button></div><div class="wc-body"></div>';
+  d.lastChild.append(letter);
+  d.querySelector('.wc-x').onclick = () => d.close();
+  d.onclick = e => { if (e.target === d) d.close(); };
+  const back = letter.querySelector('.rt-btn.sub'); back.textContent = '닫기'; back.removeAttribute('onclick'); back.onclick = () => d.close();
+  const go = letter.querySelector('.ft-try button'); go.removeAttribute('onclick'); go.onclick = () => { d.close(); openLetter(0); rt('ft-demo').hidden = false; rtOpen('rt-first'); };
+  document.body.append(d); d.showModal();
+})();
 
 // ===== 민원 투표 =====
 document.querySelectorAll('.mg-vote').forEach(box => {
