@@ -3304,6 +3304,9 @@ rt('rt-hintbtn').onclick = () => { rt('rt-hint').hidden = false; };
 document.querySelectorAll('img[data-rt]').forEach(i => { const ok = () => { i.hidden = false; i.parentNode.classList.add('ok'); }, no = () => { i.hidden = true; const s = i.getAttribute('src'); if (s.endsWith('.png')) i.src = s.replace('.png', '.jpg'); else if (s.endsWith('.jpg')) i.src = s.replace('.jpg', '.webp'); }; i.onload = ok; i.onerror = no; if (i.complete) i.naturalWidth ? ok() : no(); });
 rtDraw();
 
+// 첫 화면: 신입생 학부모 안내장
+openLetter(0);
+
 // ===== 민원 투표 =====
 document.querySelectorAll('.mg-vote').forEach(box => {
   const v = box.dataset.v.split(',').map(x => { const p = x.split(':'); return [p[0], +p[1]]; }), btns = box.querySelector('.vote-btns'), out = box.querySelector('.mg-count');
